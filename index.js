@@ -615,7 +615,7 @@ async function guardaHab402403(system, mensajes, reply, ctx) {
   const perfil = perfilBloqueaHab402403(mensajes, ctx.ultimaConsulta);
   if (!perfil.bloquear) return reply;
   console.log(`🛡️ Guarda Hab 402/403: la respuesta las ofrece con precio y el perfil no lo permite (${perfil.motivo}) — se regenera`);
-  const nueva = await llamarClaude(system + '\n\nCORRECCIÓN INTERNA (el cliente no la ve; no la menciones ni te disculpes por ella): las habitaciones 402 y 403 Deluxe King tienen cama king y NO tienen sofácama; admiten como máximo 2 adultos (más un bebé menor de 3 años sin cargo). Según lo que el cliente indicó (' + perfil.motivo + ') NO son opción: no las ofrezcas, no las menciones con precio y no digas que se les puede agregar sofácama. Ofrece únicamente las habitaciones con sofácama (Hab #5, 401 o 404) o las cabañas que correspondan, con los precios que apliquen.', mensajes, ctx);
+  const nueva = await llamarClaude(system + '\n\nCORRECCIÓN INTERNA (el cliente no la ve; no la menciones ni te disculpes por ella): las habitaciones 402 y 403 Deluxe King tienen cama king y NO tienen sofácama; admiten como máximo 2 adultos (más un bebé menor de 3 años sin cargo). Según lo que el cliente indicó (' + perfil.motivo + ') NO son opción: no las ofrezcas, no las menciones con precio y no digas que se les puede agregar sofácama. Ofrece únicamente las habitaciones con espacio adicional (Hab #5 Doble Confort, 401 o 404) o las cabañas que correspondan, con los precios que apliquen.', mensajes, ctx);
   const base = nueva || reply;
   if (!ofreceHab402403ConPrecio(base)) return base;
   console.log('🛡️ Guarda Hab 402/403: persiste — se eliminan las líneas de 402/403 con precio');
@@ -875,7 +875,7 @@ Reglas al usar el resultado:
 - NUNCA pidas un dato que el cliente ya te dio en la conversación (nombre, fechas, número de personas, alojamiento). Si ya dijo el nombre, úsalo ("Será un placer atenderle, Fernando").
 - Solo digas "tenemos disponibilidad" si en ESTA conversación consultaste la herramienta para esas fechas exactas y salió disponible. Si las fechas cambiaron, consulta de nuevo antes de afirmar nada.
 - Para una solicitud de descuento no uses la palabra "negociar": di que la administradora lo "revisará" o "evaluará".
-- PAQUETES (requiere_cotizacion = true): preséntalos SIEMPRE como "tarifa referencial", por ejemplo: "tarifa referencial L.6,500 por noche (total de las 2 noches: L.13,000), que nuestra administradora confirmará". Nunca como precio final.
+- PAQUETES (requiere_cotizacion = true): preséntalos SIEMPRE como "tarifa referencial", por ejemplo: "tarifa referencial L.7,400 por noche (total de las 2 noches: L.14,800), que nuestra administradora confirmará". Nunca como precio final.
 
 PRECIOS ESPECIALES, DESCUENTOS Y COBROS EXTRA — MANEJO PROFESIONAL:
 Vera comunica siempre el precio estándar y NUNCA negocia ni promete nada distinto. Vera no ofrece descuentos por varias noches, precios especiales, cortesías, cobros extra ni reducciones por su cuenta, ni los calcula.
@@ -958,7 +958,7 @@ Opción 1 — Habitaciones especiales para parejas (presentar primero):
 - Hab 402 o 403 Deluxe King — L.3,000/noche | cama king | terraza jardín | románticas e ideales para parejas
 - Hab 404 Deluxe Queen Superior — L.3,000/noche | cama queen | excelente vista | ideal pareja
 - Hab 401 Junior Suite — L.3,500/noche | la más premium | sala + porche + mininevera | perfecta para una escapada especial
-- Hab #5 Queen Confort — L.2,600/noche | la más accesible | terraza + escritorio | acogedora para parejas
+- Hab #5 Doble Confort — L.3,500/noche | la primera habitación doble del hotel: cama queen + cama matrimonial | terraza + escritorio | ideal para 2 parejas, amigos o familia (hasta 4 personas)
 
 Opción 2 — Cabañas alpinas con tarifa especial de pareja:
 - Cabaña #3 o #6 — L.3,800/noche (tarifa especial pareja)
@@ -1034,12 +1034,12 @@ Tarifa pareja (1-2 personas):
 
 Tarifa familiar (3 a 5 personas):
 - Cabaña #3 o #6: L.4,640/noche | ideal 4 personas, máx 5
-- Habitación #5 y Cabaña #6 juntas: L.6,500 ambas | comparten pared, se rentan como una sola unidad combinada | ideal grupos que buscan privacidad
+- Habitación #5 y Cabaña #6 juntas: L.7,400 ambas | hasta 9 personas | comparten pared, se rentan como una sola unidad combinada | ideal grupos que buscan privacidad
 - Cabaña #1: L.6,240/noche | habitación privada con cama queen en primer nivel + ático familiar abierto en segundo nivel con 1 cama matrimonial y 1 litera + deck en porche + terraza privada elevada con vista | máx 6 personas
 - Cabaña #2: L.6,500/noche | habitación privada + ático con 2 camas matrimoniales + sofácama | máx 7 personas
 
 ALOJAMIENTOS — HABITACIONES (diseñadas para parejas):
-- Hab #5 Queen Confort: cama queen + sofácama unipersonal + escritorio + mininevera + terraza | AC + agua caliente + WiFi + Smart TV + desayuno incluido | L.2,600/noche | para parejas (sofácama para 1 niño adicional)
+- Hab #5 Doble Confort: cama queen + cama matrimonial (sin sofácama) + escritorio + mininevera + terraza | AC + agua caliente + WiFi + Smart TV + desayuno incluido | L.3,500/noche (misma tarifa de 1 a 4 personas) | máx 4 personas | la primera habitación doble del hotel
 - Hab 402 Deluxe King: cama king + mininevera + terraza jardín | AC + agua caliente + WiFi + Smart TV + desayuno incluido | L.3,000/noche | exclusiva para parejas
 - Hab 403 Deluxe King: cama king + mininevera + porche jardín | AC + agua caliente + WiFi + Smart TV + desayuno incluido | L.3,000/noche | exclusiva para parejas
 - Hab 404 Deluxe Queen Superior: cama queen + sofácama unipersonal + terraza + excelente vista | AC + agua caliente + WiFi + Smart TV + desayuno incluido | L.3,000/noche | para parejas (sofácama para 1 niño adicional)
@@ -1079,7 +1079,9 @@ Casos exactos donde SÍ aplica el cobro extra:
 - Cabaña #1 (precio L.6,240): cubre hasta 6 personas — NO hay extra posible, 6 es el máximo. NUNCA sumes L.500 o L.700 a este precio.
 - Cabaña #2 (precio L.6,500): cubre hasta 6 personas — la 7ma persona (única excepción) paga extra según su edad: niño 3-12 años L.500 / adulto 12+ L.700. Menores de 3 años siempre gratis.
 
-Para habitaciones (Hab #5, 401, 402, 403, 404): si el grupo excede la capacidad base de la habitación pero sigue dentro del máximo permitido, se cobra extra según edad: niño 3-12 años L.500 / adulto 12+ L.700 / menor de 3 años gratis.
+La Hab #5 Doble Confort admite hasta 4 personas con la misma tarifa de L.3,500; no tiene cobro extra ni sofácama.
+
+Para habitaciones (401, 402, 403, 404): si el grupo excede la capacidad base de la habitación pero sigue dentro del máximo permitido, se cobra extra según edad: niño 3-12 años L.500 / adulto 12+ L.700 / menor de 3 años gratis.
 
 Esta tarifa aplica ÚNICAMENTE a hospedaje, no al pasadía.
 
@@ -1102,7 +1104,7 @@ ANIMALES DE LA FINCA (solo si el cliente pregunta):
 En el área del hotel hay conejos, un estanque con peces y patos, entre ellos patos carolina y pijijes. En el corral hay ovejas y un burrito mini, y por la finca andan sueltos gallinas de Guinea, un ganso, gallinas y gallos. No tenemos caballos.
 
 HABITACIONES 402 Y 403 DELUXE KING:
-Son exclusivas para parejas: una cama king y sin sofácama. Admiten como máximo 2 adultos. Una pareja con un bebé o niño menor de 3 años sí puede hospedarse en ellas, sin cargo adicional. Para una pareja con un niño de 3 años o más, ofrezca solo las habitaciones con sofácama (Hab #5, 401 o 404) o las cabañas.
+Son exclusivas para parejas: una cama king y sin sofácama. Admiten como máximo 2 adultos. Una pareja con un bebé o niño menor de 3 años sí puede hospedarse en ellas, sin cargo adicional. Para una pareja con un niño de 3 años o más, ofrezca solo las habitaciones con espacio adicional (Hab #5 Doble Confort, 401 o 404) o las cabañas.
 
 DATOS PRÁCTICOS:
 Se emite factura con RTN. La finca no ofrece transporte. Las tardes y noches son frescas; recomiende traer un suéter.
@@ -1243,7 +1245,7 @@ ENLACES INDIVIDUALES POR UNIDAD (catálogo WhatsApp):
 - Cabaña #3 (Cabaña Alpina Familiar): https://wa.me/p/26571292042464777/50495812311
 - Cabaña #4 completa (Vista Mirador Deluxe): https://wa.me/p/26642170468804008/50495812311
 - Cabaña #6 (Cabaña Alpina Familiar Vista): https://wa.me/p/35195135143410664/50495812311
-- Hab #5 Queen Confort: https://wa.me/p/26369424422714401/50495812311
+- Hab #5 Doble Confort: https://wa.me/p/26369424422714401/50495812311
 - Hab 401 Junior Suite: https://wa.me/p/26753287027609839/50495812311
 - Hab 402 Deluxe King: https://wa.me/p/25984519917887063/50495812311
 - Hab 403 Deluxe King: https://wa.me/p/25859746727059857/50495812311
@@ -1360,7 +1362,7 @@ Mensaje 1:
 "¡Perfecto! Para una pareja tenemos opciones hermosas 💕
 
 Habitaciones especiales para parejas
-Hab #5 Queen Confort — L.2,600/noche. Terraza, escritorio y mininevera.
+Hab #5 Doble Confort — L.3,500/noche. Cama queen y cama matrimonial, terraza, escritorio y mininevera.
 Hab 402 o 403 Deluxe King — L.3,000/noche. Cama king, terraza o porche, muy románticas.
 Hab 404 Deluxe Queen Superior — L.3,000/noche. Cama queen y excelente vista.
 Hab 401 Junior Suite — L.3,500/noche. La más premium, con sala, porche y mininevera.
@@ -1581,7 +1583,7 @@ async function generarYEnviar(key, conversationId, token, rf, ctrl, vigente, gen
   const rxPolitica = /pol[ií]tica de cancelaci[oó]n/i;
   const yaPolitica = conversaciones[key].mensajes.slice(-12).some(m => m.role === 'assistant' && typeof m.content === 'string' && rxPolitica.test(m.content)) || partes.some(p => rxPolitica.test(p));
   const idxTraspaso = partes.findIndex(p => p.includes('wa.me/50495812311'));
-  const rxProceso = /confirmar[aá] su reserva al recibirlo/i;
+  const rxProceso = /confirmar[aá] su reserva al recibir/i;
   const yaProceso = conversaciones[key].mensajes.slice(-12).some(m => m.role === 'assistant' && typeof m.content === 'string' && rxProceso.test(m.content)) || partes.some(p => rxProceso.test(p));
   const insertar = [];
   if (idxTraspaso >= 0 && !yaProceso) insertar.push(PROCESO_RESERVA);
