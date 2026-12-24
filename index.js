@@ -160,6 +160,22 @@ function contextoFechas(hoyISO = fechaHoyHonduras(), hora = horaHonduras()) {
   return `\n\nCALENDARIO OFICIAL (hora de Honduras; ahora son las ${hora} del ${fechaLarga(hoyISO)}). Los próximos 28 días:\n${lineas.join('\n')}\n\nREGLAS DE FECHAS: Para cualquier fecha usa únicamente este calendario. Nunca deduzcas el día de la semana por tu cuenta. Si el cliente dice un día sin fecha ("el viernes"), tradúcelo con el calendario y confírmalo con naturalidad ("el viernes 9 de octubre, ¿correcto?"). Si el día y la fecha que dice el cliente no coinciden, pregunta cuál quiso decir ANTES de consultar disponibilidad. Cuando el cliente mencionó un día de la semana junto a la fecha, envíalo en el parámetro dia_semana de la herramienta. No sugieras fechas alternativas sin haberlas consultado con la herramienta en este mismo turno. Si una noche está agotada, dilo con claridad; menciona la estadía mínima de 2 noches solo cuando sea el motivo real. Para fechas fuera de este calendario, no menciones el día de la semana a menos que el cliente lo haya dicho.`;
 }
 
+// Horario de fiestas (atención al público). Se agrega al prompt solo mientras queden fechas por venir:
+// cada fecha deja de mencionarse cuando pasa y el bloque desaparece solo después del 1 de enero de 2027.
+const HORARIO_FIESTAS = [
+  { iso: '2026-12-24', abierto: false },
+  { iso: '2026-12-25', abierto: true },
+  { iso: '2026-12-31', abierto: false },
+  { iso: '2027-01-01', abierto: true }
+];
+
+function horarioFiestas(hoyISO = fechaHoyHonduras()) {
+  const vigentes = HORARIO_FIESTAS.filter(f => f.iso >= hoyISO);
+  if (!vigentes.length) return '';
+  const lineas = vigentes.map(f => `- ${fechaCorta(f.iso)}: ${f.abierto ? 'ABIERTO de 11:00 a.m. a 9:00 p.m.' : 'CERRADO (sin atención al público)'}`);
+  return `\n\nHORARIO DE FIESTAS — REGLA PRIORITARIA (reemplaza el horario regular SOLO en estas fechas; en cualquier otra fecha sigue el horario regular):\n${lineas.join('\n')}\nEsto aplica a la atención al público: restaurante, pasadía y visitas de día. Cuando el cliente pregunte si estamos abiertos, a qué hora abrimos o si puede visitarnos, comer o pasar el día en alguna de estas fechas (incluidos "hoy" o "mañana" cuando caigan en ellas), responde con este horario y no con el horario regular. Si la fecha es de cierre, dilo con calidez y brevedad, desee felices fiestas e invítelo a visitarnos el día siguiente, indicando el horario de ese día. No ofrezcas ni derives reservaciones de mesa para un día cerrado. Si la fecha es de apertura, indica el horario de 11:00 a.m. a 9:00 p.m. Si el cliente pregunta por hospedaje en estas fechas, mantén la información habitual de hospedaje y, para cualquier detalle de servicios ese día, indica que la administradora se lo confirma. No inventes horarios para otras fechas.`;
+}
+
 // Validación del parámetro dia_semana de la herramienta: debe coincidir con la llegada o con la salida.
 function validarDiaSemana(diaSemana, checkIn, checkOut) {
   if (!diaSemana || typeof diaSemana !== 'string') return null;
@@ -1531,7 +1547,7 @@ async function generarYEnviar(key, conversationId, token, rf, ctrl, vigente, gen
   const esNuevoCliente = !!conversaciones[key].saludoPendiente;
   const saludo = obtenerSaludo();
   // Parte estática (SYSTEM_PROMPT) primero y idéntica entre llamadas; lo que cambia cada día va después.
-  const systemBase = SYSTEM_PROMPT + `\n\nFecha de hoy en Honduras: ${fechaHoyHonduras()} (AAAA-MM-DD).` + (DATE_GUARD ? contextoFechas() : '');
+  const systemBase = SYSTEM_PROMPT + `\n\nFecha de hoy en Honduras: ${fechaHoyHonduras()} (AAAA-MM-DD).` + (DATE_GUARD ? contextoFechas() : '') + horarioFiestas();
   const systemConSaludo = esNuevoCliente
     ? systemBase + `\n\nEl cliente acaba de escribir por primera vez. Salúdalo con "${saludo}" al inicio de tu respuesta.`
     : systemBase;
@@ -1710,7 +1726,7 @@ app.get('/', (req, res) => {
 });
 
 // Solo para pruebas unitarias (require); en producción el archivo se ejecuta directamente con node.
-module.exports = { contextoFechas, revisarDiasFechas, preguntaAclaracion, validarDiaSemana, fechaHoyHonduras, horaHonduras, sumarDias, fechaLarga };
+module.exports = { contextoFechas, horarioFiestas, revisarDiasFechas, preguntaAclaracion, validarDiaSemana, fechaHoyHonduras, horaHonduras, sumarDias, fechaLarga };
 
 if (require.main === module) {
   const https = require('https');
